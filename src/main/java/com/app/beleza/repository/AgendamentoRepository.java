@@ -20,6 +20,12 @@ import java.util.Optional;
 @Repository
 public interface AgendamentoRepository extends JpaRepository<Agendamento, Integer> {
 
+    void deleteByUsuarioId(Integer usuarioId);
+
+    void deleteByModeloIdModelo(Integer modeloId);
+
+    boolean existsByModeloIdModeloAndUsuarioIdNot(Integer modeloId, Integer usuarioId);
+
     Optional<Agendamento> findAgendamentoById(Integer id);
 
     Optional<List<Agendamento>> findAgendamentoByModelo(Modelo modelo);
@@ -121,7 +127,8 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Intege
                     "JOIN a.modelo m " +
                     "JOIN m.usuario mu " +
                     "WHERE mu.id = :idModelo " +
-                    "AND (:filtro IS NULL OR a.situacao = :filtro)")
+                    "AND ((:filtro IS NOT NULL AND a.situacao = :filtro) " +
+                    "     OR (:filtro IS NULL AND a.situacao IN (com.app.beleza.model.enums.SituacaoAgendamento.PENDENTE, com.app.beleza.model.enums.SituacaoAgendamento.REALIZADO)))")
     Page<Agendamento> buscarPaginadoComFiltro(
             @Param("idModelo") Integer idModelo,
             @Param("filtro") SituacaoAgendamento filtro,

@@ -141,6 +141,43 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (emailInput) {
         emailInput.addEventListener("input", () => {
+            clearTimeout(emailDebounceTimer);
+
+            // Corte automático: máximo de 64 caracteres antes do @
+            const valorDigitado = emailInput.value;
+            const posicaoArroba = valorDigitado.indexOf("@");
+            const parteLocal = posicaoArroba === -1 ? valorDigitado : valorDigitado.slice(0, posicaoArroba);
+            if (parteLocal.length > 64) {
+                emailInput.value = parteLocal.slice(0, 64) +
+                    (posicaoArroba === -1 ? "" : valorDigitado.slice(posicaoArroba));
+            }
+
+            // Bloqueia caracteres proibidos ao digitar e mostra o aviso
+            const valorOriginal = emailInput.value;
+            const limpeza = limparEmailDigitado(valorOriginal);
+
+            if (limpeza.valor !== valorOriginal) {
+                const pos = emailInput.selectionStart;
+                const diff = valorOriginal.length - limpeza.valor.length;
+                emailInput.value = limpeza.valor;
+
+                try {
+                    const novaPos = Math.max(0, pos - diff);
+                    emailInput.setSelectionRange(novaPos, novaPos);
+                } catch (err) {
+                    // inputs type="email" não permitem controlar o cursor; ignora
+                }
+
+                mostrarErroCampo(
+                    emailInput,
+                    "email-erro",
+                    limpeza.caractereProibido
+                        ? "Não é permitido digitar caracteres especiais, acentos ou espaços no e-mail."
+                        : "Não é permitido começar o nome com ponto, terminar com ponto antes do @ ou usar pontos seguidos."
+                );
+                return;
+            }
+
             limparErroCampo(emailInput, "email-erro");
             clearTimeout(emailDebounceTimer);
 
@@ -184,6 +221,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const nome = nomeCompletoInput.value.trim();
         if (nome.length < 3 || !nome.includes(" ")) {
             registrarErro(nomeCompletoInput, "nomeCompleto-erro", "Digite seu nome e sobrenome.");
+        } else if (nome.length > 255) {
+            registrarErro(nomeCompletoInput, "nomeCompleto-erro", "O nome completo deve ter no máximo 255 caracteres.");
         }
 
         const nascimento = parseDataISO(dataNascimentoInput.value);
@@ -250,6 +289,39 @@ document.addEventListener("DOMContentLoaded", function () {
         if (smallErro) {
             smallErro.style.display = "none";
         }
+    }
+
+    // Remove do e-mail o que não é permitido e informa se havia caractere proibido
+    function limparEmailDigitado(valorOriginal) {
+        // Espaços não são permitidos em lugar nenhum
+        const valor = valorOriginal.replace(/\s/g, "");
+
+        // Separa no PRIMEIRO @; qualquer @ extra é removido (só pode existir um)
+        const posArroba = valor.indexOf("@");
+        let usuario = posArroba === -1 ? valor : valor.substring(0, posArroba);
+        let dominio = posArroba === -1 ? "" : valor.substring(posArroba + 1);
+
+        const caractereProibido =
+            /\s/.test(valorOriginal) ||
+            dominio.includes("@") ||
+            /[^A-Za-z0-9._\-]/.test(usuario) ||
+            /[^A-Za-z0-9.\-]/.test(dominio.replace(/@/g, ""));
+
+        // Nome de usuário: só letras (sem acento), números, ponto, hífen e underline
+        usuario = usuario.replace(/[^A-Za-z0-9._\-]/g, "");
+        usuario = usuario.replace(/\.{2,}/g, ".").replace(/^\./, "");
+        if (posArroba !== -1) {
+            usuario = usuario.replace(/\.$/, "");
+        }
+
+        // Domínio: só letras, números, ponto e hífen
+        dominio = dominio.replace(/[^A-Za-z0-9.\-]/g, "");
+        dominio = dominio.replace(/\.{2,}/g, ".").replace(/^\./, "");
+
+        return {
+            valor: posArroba === -1 ? usuario : usuario + "@" + dominio,
+            caractereProibido: caractereProibido
+        };
     }
 
     function senhaEhForte(senha) {
@@ -328,6 +400,15 @@ document.addEventListener("DOMContentLoaded", function () {
         const tamanhoValido = email.length <= 254 && partesEmail.length === 2 && partesEmail[0].length <= 64;
         const formatoValido = tamanhoValido && regexRfc5322.test(email);
         const provedorPessoal = formatoValido && dominiosPessoais.has(partesEmail[1]);
+
+        if (partesEmail.length === 2 && partesEmail[0].length > 64) {
+            mostrarErroCampo(
+                emailInput,
+                "email-erro",
+                "O e-mail deve ter no máximo 64 caracteres antes do @."
+            );
+            return false;
+        }
 
         if (!formatoValido || !provedorPessoal) {
             mostrarErroCampo(
