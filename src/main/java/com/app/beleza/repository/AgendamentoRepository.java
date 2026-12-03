@@ -20,11 +20,9 @@ import java.util.Optional;
 @Repository
 public interface AgendamentoRepository extends JpaRepository<Agendamento, Integer> {
 
-    void deleteByUsuarioId(Integer usuarioId);
-
     void deleteByModeloIdModelo(Integer modeloId);
 
-    boolean existsByModeloIdModeloAndUsuarioIdNot(Integer modeloId, Integer usuarioId);
+    boolean existsByModeloIdModelo(Integer modeloIdModelo);
 
     Optional<Agendamento> findAgendamentoById(Integer id);
 

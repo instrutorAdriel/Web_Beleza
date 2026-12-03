@@ -2,10 +2,10 @@ package com.app.beleza.service;
 
 import com.app.beleza.model.Modelo;
 import com.app.beleza.model.Usuario;
-import com.app.beleza.respository.AgendamentoRepository;
-import com.app.beleza.respository.DepoimentoRepository;
-import com.app.beleza.respository.ModeloRepository;
-import com.app.beleza.respository.UsuarioRepository;
+import com.app.beleza.repository.AgendamentoRepository;
+import com.app.beleza.repository.DepoimentoRepository;
+import com.app.beleza.repository.ModeloRepository;
+import com.app.beleza.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,13 +30,12 @@ public class ExclusaoContaService {
 
     @Transactional
     public boolean excluir(Usuario usuario, Modelo modelo) {
-        if (modelo != null && agendamentoRepository.existsByModeloIdModeloAndUsuarioIdNot(
-                modelo.getIdModelo(), usuario.getId())) {
+        if (modelo != null && agendamentoRepository.existsByModeloIdModelo(modelo.getIdModelo())) {
             return false;
         }
 
         depoimentoRepository.deleteByUsuarioId(usuario.getId());
-        agendamentoRepository.deleteByUsuarioId(usuario.getId());
+        //agendamentoRepository.deleteByUsuarioId(usuario.getId());
         if (modelo != null) {
             agendamentoRepository.deleteByModeloIdModelo(modelo.getIdModelo());
             modeloRepository.delete(modelo);
