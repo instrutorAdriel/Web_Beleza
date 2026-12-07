@@ -252,6 +252,7 @@ public class PerfilController {
                         "Não foi possível excluir a conta porque há agendamentos de outras pessoas vinculados ao perfil. Nenhum dado foi removido.");
                 return "redirect:/perfil?aba=configuracao";
             }
+
         } catch (DataAccessException e) {
             if (!(e instanceof DataIntegrityViolationException)) {
                 redirectAttributes.addFlashAttribute("mensagemError", "O sistema nao conseguiu concluir a exclusao. A conta continua ativa.");

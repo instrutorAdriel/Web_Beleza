@@ -76,6 +76,7 @@ function inicializarFiltroBairros() {
     const cardsServicos = document.querySelectorAll('.card-servico, .card-curso-completo');
     const track = document.querySelector('.carrossel-track-servicos, .carrossel-track');
     const mensagemVazia = document.querySelector('#mensagem-vazia');
+    const wrapper = document.querySelector('.carrossel-wrapper-servicos');
 
     if (!abas || cardsServicos.length === 0) return;
 
@@ -112,9 +113,11 @@ function inicializarFiltroBairros() {
             if (contadorVisiveis === 0) {
                 if (mensagemVazia) mensagemVazia.style.display = 'block';
                 if (track) track.style.display = 'none';
+                if (wrapper) wrapper.classList.add('sem-servicos');
             } else {
                 if (mensagemVazia) mensagemVazia.style.display = 'none';
                 if (track) track.style.display = 'flex';
+                if (wrapper) wrapper.classList.remove('sem-servicos');
             }
 
             if (track) {

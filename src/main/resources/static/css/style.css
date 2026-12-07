@@ -3608,6 +3608,19 @@ body.body-perfil #perfil-informacao #nome {
 .carrossel-track-servicos::-webkit-scrollbar-track { background: var(--fundo-card); border-radius: 10px; }
 .carrossel-track-servicos::-webkit-scrollbar-thumb { background: var(--borda-suave); border-radius: 10px; }
 
+/* Estado sem serviços: mantém a mensagem próxima das abas e remove o espaço do carrossel. */
+.mensagem-servicos-vazia {
+    width: 100%;
+    padding: 16px 12px;
+    color: #666;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.carrossel-wrapper-servicos.sem-servicos {
+    display: none;
+}
+
 /* Track genérico (usado por depoimentos) */
 .carrossel-track {
     scroll-behavior: smooth;
