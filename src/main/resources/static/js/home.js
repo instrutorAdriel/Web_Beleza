@@ -111,7 +111,7 @@ function inicializarFiltroBairros() {
             });
 
             if (contadorVisiveis === 0) {
-                if (mensagemVazia) mensagemVazia.style.display = 'block';
+                if (mensagemVazia) mensagemVazia.style.display = 'flex';
                 if (track) track.style.display = 'none';
                 if (wrapper) wrapper.classList.add('sem-servicos');
             } else {
