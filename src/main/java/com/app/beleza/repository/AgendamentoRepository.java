@@ -89,7 +89,6 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Intege
             "LEFT JOIN FETCH pu.produto " +
             "LEFT JOIN FETCH pu.unidade " +
             "LEFT JOIN FETCH a.modelo m " +
-            "LEFT JOIN FETCH i.usuario iu " +
             "LEFT JOIN FETCH m.usuario mu " +
             "WHERE mu.id = :usuarioId " +
             "ORDER BY a.dataHoraAgendamento DESC")
@@ -122,8 +121,7 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Intege
                     "JOIN a.modelo m " +
                     "JOIN m.usuario mu " +
                     "WHERE mu.id = :idModelo " +
-                    "AND ((:filtro IS NOT NULL AND a.situacao = :filtro) " +
-                    "     OR (:filtro IS NULL AND a.situacao IN (com.app.beleza.model.enums.SituacaoAgendamento.PENDENTE, com.app.beleza.model.enums.SituacaoAgendamento.REALIZADO)))")
+                    "AND (:filtro IS NULL OR a.situacao = :filtro)")
     Page<Agendamento> buscarPaginadoComFiltro(
             @Param("idModelo") Integer idModelo,
             @Param("filtro") SituacaoAgendamento filtro,
