@@ -3,12 +3,12 @@ package com.app.beleza.model;
 import jakarta.persistence.*;
 
 @Entity
-@Table
+@Table(name = "instrutor_gerencia_turma")
 public class InstrutorTurma {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_instrutor_turma")
-    private Long id;
+    private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "id_turma", nullable = false)
@@ -18,7 +18,7 @@ public class InstrutorTurma {
     @JoinColumn(name = "id_instrutor", nullable = false)
     private Instrutor instrutor;
 
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
 

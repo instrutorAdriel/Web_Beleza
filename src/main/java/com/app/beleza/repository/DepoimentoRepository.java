@@ -12,6 +12,8 @@ import org.springframework.stereotype.Repository;
 public interface DepoimentoRepository extends JpaRepository<Depoimento, Integer> {
     void deleteByUsuarioId(Integer usuarioId);
 
+    boolean existsByAgendamentoId(Integer agendamentoId);
+
     @Query("SELECT CASE WHEN COUNT(d) > 0 THEN true ELSE false END FROM Depoimento d " +
             "WHERE d.usuario.id <> :usuarioId AND " +
             "(:modeloId IS NOT NULL AND d.agendamento.modelo.idModelo = :modeloId) OR " +

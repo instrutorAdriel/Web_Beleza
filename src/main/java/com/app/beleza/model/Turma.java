@@ -9,18 +9,19 @@ public class Turma {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_turma")
-    private Long id;
+    private Integer id;
 
     @Column(name = "nome_turma", unique = true, length = 60)
     private String nomeTurma;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "turno")
     private Turno turno;
 
-    @Column(name = "situacao", columnDefinition = "A")
+    @Column(name = "situacao", length = 1)
     private char situacao;
 
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
 

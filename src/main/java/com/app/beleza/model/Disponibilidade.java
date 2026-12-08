@@ -26,7 +26,7 @@ public class Disponibilidade {
 
     @ManyToOne
     @JoinColumn(name = "id_instrutor_turma", nullable = false)
-    private InstrutorTurma idInstrutorTurma;
+    private InstrutorTurma instrutorTurma;
 
     @ManyToOne
     @JoinColumn(name = "id_produto_unidade", nullable = false)

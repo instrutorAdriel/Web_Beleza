@@ -113,7 +113,7 @@ public class PerfilController {
 
         if ("depoimento".equals(aba)) {
             List<Agendamento> agendamentosRealizados = agendamentoRepository
-                    .findAgendamentosRealizadosPorUsuarioESituacao(usuario.getId(), SituacaoAgendamento.REALIZADO);
+                    .findAgendamentosRealizadosSemDepoimento(usuario.getId(), SituacaoAgendamento.REALIZADO);
 
             model.addAttribute("listaAgendamentosRealizados", agendamentosRealizados);
         }
@@ -337,8 +337,15 @@ public class PerfilController {
         }
 
         Optional<Agendamento> agendamentoOpt = agendamentoRepository.findById(idAgendamento);
-        if (agendamentoOpt.isEmpty() || agendamentoOpt.get().getSituacao() != SituacaoAgendamento.REALIZADO) {
-            redirectAttributes.addFlashAttribute("mensagemError", "O depoimento só pode ser registrado para procedimentos já REALIZADOS.");
+        if (agendamentoOpt.isEmpty()
+                || !agendamentoOpt.get().getModelo().getUsuario().getId().equals(usuario.getId())
+                || agendamentoOpt.get().getSituacao() != SituacaoAgendamento.REALIZADO) {
+            redirectAttributes.addFlashAttribute("mensagemError", "O depoimento só pode ser registrado para procedimentos já REALIZADOS por você.");
+            return "redirect:/perfil?aba=depoimento";
+        }
+
+        if (depoimentoRepository.existsByAgendamentoId(idAgendamento)) {
+            redirectAttributes.addFlashAttribute("mensagemError", "Você já enviou um depoimento para este agendamento.");
             return "redirect:/perfil?aba=depoimento";
         }
 
@@ -363,7 +370,6 @@ public class PerfilController {
 
             Depoimento novoDepoimento = new Depoimento();
             novoDepoimento.setDepoimento(depoimento);
-            novoDepoimento.setUsuario(usuario);
             novoDepoimento.setModelo(modeloOpt.get());
             novoDepoimento.setAgendamento(agendamentoOpt.get());
             novoDepoimento.setImagemAnexo1(urlImg1);
