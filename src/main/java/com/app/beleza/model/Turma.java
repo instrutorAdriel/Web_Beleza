@@ -1,6 +1,7 @@
 package com.app.beleza.model;
 
 import com.app.beleza.model.enums.Turno;
+import com.app.beleza.model.enums.TurnoConverter;
 import jakarta.persistence.*;
 
 @Entity
@@ -14,7 +15,7 @@ public class Turma {
     @Column(name = "nome_turma", unique = true, length = 60)
     private String nomeTurma;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = TurnoConverter.class)
     @Column(name = "turno")
     private Turno turno;
 

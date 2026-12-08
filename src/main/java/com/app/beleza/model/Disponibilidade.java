@@ -1,6 +1,7 @@
 package com.app.beleza.model;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -24,7 +25,7 @@ public class Disponibilidade {
     @Column(name="data_disponibilidade", nullable = false)
     private LocalDate dataDisponibilidade;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_instrutor_turma", nullable = false)
     private InstrutorTurma instrutorTurma;
 
