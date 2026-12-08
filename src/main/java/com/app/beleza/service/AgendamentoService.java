@@ -119,8 +119,6 @@ public class AgendamentoService {
         if (conflitoDeHorario) {
             throw new RuntimeException("Você já possui um agendamento nesse horário. Escolha outro horário para evitar conflitos entre unidades.");
         }
-        Instrutor instrutor = instrutorRepository.findFirstByOrderByIdInstrutorAsc()
-                .orElseThrow(() -> new RuntimeException("Nenhum instrutor cadastrado no sistema."));
 
         Agendamento ag = new Agendamento();
         ag.setModelo(modelo);
@@ -204,8 +202,12 @@ public class AgendamentoService {
 
         // Converte o texto da URL para o Enum. Se vier vazio, passa null (traz todos)
         SituacaoAgendamento filtroEnum = null;
-        if ("PENDENTE".equalsIgnoreCase(filtroStr) || "REALIZADO".equalsIgnoreCase(filtroStr)) {
-            filtroEnum = SituacaoAgendamento.valueOf(filtroStr.toUpperCase());
+        if (filtroStr != null && !filtroStr.isBlank()) {
+            try {
+                filtroEnum = SituacaoAgendamento.valueOf(filtroStr.trim().toUpperCase());
+            } catch (IllegalArgumentException ignored) {
+                filtroEnum = null;
+            }
         }
 
         return agendamentoRepository.buscarPaginadoComFiltro(idModelo, filtroEnum, pageable)

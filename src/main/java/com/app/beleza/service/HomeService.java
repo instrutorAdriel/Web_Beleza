@@ -58,14 +58,15 @@ public class HomeService {
         }
 
         for (ProdutoUnidade procedimento : procedimentos) {
+            if (procedimento.getUnidade() == null || procedimento.getUnidade().getSituacao() != 'A') {
+                continue;
+            }
             ServicoDisponibilidadeDTO dto = new ServicoDisponibilidadeDTO();
             dto.setServicoId(procedimento.getId());
             dto.setNomeServico(procedimento.getProduto().getNomeProduto());
             dto.setDescricao(procedimento.getProduto().getDescricao());
             dto.setImagem(procedimento.getProduto().getImagemAnexo());
             dto.setUnidade(procedimento.getUnidade().getNomeUnidade());
-            //dto.setHora_fim(procedimento.getHoraFim().toString());
-            //dto.setHora_inicio(procedimento.getHoraInicio().toString());
             lista.add(dto);
         }
 
@@ -84,7 +85,7 @@ public class HomeService {
         List<DepoimentoDTO> dtosDaPagina = new ArrayList<>();
         for (Depoimento depoimento : paginaDepoimentos.getContent()) {
             DepoimentoDTO dto = new DepoimentoDTO();
-            dto.setNome(depoimento.getUsuario().getNomeUsuario());
+            dto.setNome(depoimento.getModelo().getUsuario().getNomeUsuario());
 
             if (depoimento.getAgendamento() != null && depoimento.getAgendamento().getDisponibilidade() != null) {
                 dto.setServico(depoimento.getAgendamento().getDisponibilidade().getProdutoUnidade().getProduto().getNomeProduto());

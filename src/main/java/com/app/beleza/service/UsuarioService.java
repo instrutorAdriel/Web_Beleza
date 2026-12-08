@@ -96,6 +96,7 @@ public class UsuarioService {
         dadosUsuario.setNomeUsuario(form.getNomeCompleto().trim());
         dadosUsuario.setEmail(emailNormalizado);
         dadosUsuario.setSenha(senhaCriptografada);
+        dadosUsuario.setSituacao('A');
 
         Modelo novoUsuario = new Modelo();
         novoUsuario.setDataNascimento(form.getDataNascimento());
