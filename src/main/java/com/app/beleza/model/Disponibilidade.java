@@ -80,6 +80,14 @@ public class Disponibilidade {
         this.dataDisponibilidade = dataDisponibilidade;
     }
 
+    public InstrutorTurma getInstrutorTurma() {
+        return instrutorTurma;
+    }
+
+    public void setInstrutorTurma(InstrutorTurma instrutorTurma) {
+        this.instrutorTurma = instrutorTurma;
+    }
+
     public ProdutoUnidade getProdutoUnidade() {
         return produtoUnidade;
     }

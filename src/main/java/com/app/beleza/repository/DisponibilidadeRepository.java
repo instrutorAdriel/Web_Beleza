@@ -24,8 +24,11 @@ public interface DisponibilidadeRepository extends JpaRepository<Disponibilidade
             "JOIN FETCH pu.unidade u " +
             "WHERE d.id IN (" +
             "    SELECT MIN(sub.id) FROM Disponibilidade sub " +
-            "    GROUP BY sub.produtoUnidade.produto.id, sub.produtoUnidade.unidade.id" +
-            ") AND u.situacao = 'A' AND sub.produtoUnidade.unidade.situacao = 'A'")
+            "    JOIN sub.produtoUnidade subPu " +
+            "    JOIN subPu.unidade subU " +
+            "    WHERE subU.situacao = 'A' " +
+            "    GROUP BY subPu.produto.id, subU.id" +
+            ") AND u.situacao = 'A'")
     Optional<List<Disponibilidade>> findServicosUnicosComRelacionamentos();
 
     Optional<List<Disponibilidade>> findByDataDisponibilidade(LocalDate dataDisponibilidade);
