@@ -10,19 +10,22 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface DepoimentoRepository extends JpaRepository<Depoimento, Integer> {
-    void deleteByUsuarioId(Integer usuarioId);
+    void deleteByModeloUsuarioId(Integer usuarioId);
 
     boolean existsByAgendamentoId(Integer agendamentoId);
 
     @Query("SELECT CASE WHEN COUNT(d) > 0 THEN true ELSE false END FROM Depoimento d " +
-            "WHERE d.usuario.id <> :usuarioId AND " +
-            "(:modeloId IS NOT NULL AND d.agendamento.modelo.idModelo = :modeloId) OR " +
-            "(:modeloId IS NOT NULL AND d.modelo.idModelo = :modeloId)")
+            "JOIN d.modelo m " +
+            "JOIN m.usuario u " +
+            "WHERE u.id <> :usuarioId AND " +
+            "((:modeloId IS NOT NULL AND d.agendamento.modelo.idModelo = :modeloId) OR " +
+            "(:modeloId IS NOT NULL AND m.idModelo = :modeloId))")
     boolean existeDepoimentoDeOutraPessoaVinculadoAConta(@Param("usuarioId") Integer usuarioId,
-                                                          @Param("modeloId") Integer modeloId);
+                                                         @Param("modeloId") Integer modeloId);
 
     @Query(value = "SELECT d FROM Depoimento d " +
-            "JOIN FETCH d.usuario u " +
+            "JOIN FETCH d.modelo m " +
+            "JOIN FETCH m.usuario u " +
             "JOIN FETCH d.agendamento a " +
             "JOIN FETCH a.disponibilidade disp " +
             "JOIN FETCH disp.produtoUnidade pu " +
@@ -39,9 +42,8 @@ public interface DepoimentoRepository extends JpaRepository<Depoimento, Integer>
                     "JOIN pu.produto p " +
                     "JOIN pu.unidade unid " +
                     "WHERE (:unidade IS NULL OR unid.nomeUnidade = :unidade) " +
-                    "AND (unid.situacao='A')" +
+                    "AND (unid.situacao='A') " +
                     "AND (:servico IS NULL OR p.nomeProduto = :servico)")
-
     Page<Depoimento> buscarDepoimentosFiltrados(
             @Param("unidade") String unidade,
             @Param("servico") String servico,

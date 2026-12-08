@@ -34,7 +34,7 @@ public class ExclusaoContaService {
             return false;
         }
 
-        depoimentoRepository.deleteByUsuarioId(usuario.getId());
+        depoimentoRepository.deleteByModeloUsuarioId(usuario.getId());
         //agendamentoRepository.deleteByUsuarioId(usuario.getId());
         if (modelo != null) {
             agendamentoRepository.deleteByModeloIdModelo(modelo.getIdModelo());
