@@ -21,7 +21,7 @@ public class Agendamento {
     @Column(name="situacao", nullable = false)
     private SituacaoAgendamento situacao;
 
-    @Column(name="observacao", nullable = false, length = 255)
+    @Column(name="observacao", length = 255)
     private String observacao;
 
     @Column(name="lembrete_enviado", nullable = false)
@@ -35,20 +35,14 @@ public class Agendamento {
     @JoinColumn(name="id_modelo")
     private Modelo modelo;
 
-    @ManyToOne
-    @JoinColumn(name="id_instrutor")
-    private Instrutor instrutor;
-
-
     public Agendamento() {}
 
-    public Agendamento(LocalDateTime dataHoraAgendamento, SituacaoAgendamento situacao, String observacao, Disponibilidade disponibilidade, Modelo modelo, Instrutor instrutor) {
+    public Agendamento(LocalDateTime dataHoraAgendamento, SituacaoAgendamento situacao, String observacao, Disponibilidade disponibilidade, Modelo modelo) {
         this.dataHoraAgendamento = dataHoraAgendamento;
         this.situacao = situacao;
         this.observacao = observacao;
         this.disponibilidade = disponibilidade;
         this.modelo = modelo;
-        this.instrutor = instrutor;
     }
 
     // Getters e Setters
@@ -102,13 +96,5 @@ public class Agendamento {
 
     public void setModelo(Modelo modelo) {
         this.modelo = modelo;
-    }
-
-    public Instrutor getInstrutor() {
-        return instrutor;
-    }
-
-    public void setInstrutor(Instrutor instrutor) {
-        this.instrutor = instrutor;
     }
 }

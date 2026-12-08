@@ -25,6 +25,10 @@ public class Disponibilidade {
     private LocalDate dataDisponibilidade;
 
     @ManyToOne
+    @JoinColumn(name = "id_instrutor_turma", nullable = false)
+    private InstrutorTurma idInstrutorTurma;
+
+    @ManyToOne
     @JoinColumn(name = "id_produto_unidade", nullable = false)
     private ProdutoUnidade produtoUnidade;
 

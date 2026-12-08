@@ -35,11 +35,7 @@ public record AgendamentoDTO(
                         ? agendamento.getDisponibilidade().getProdutoUnidade().getProduto().getNomeProduto()
                         : "Serviço Não Identificado",
 
-                agendamento.getDisponibilidade() != null &&
-                        agendamento.getDisponibilidade().getProdutoUnidade() != null &&
-                        agendamento.getDisponibilidade().getProdutoUnidade().getProduto() != null
-                        ? agendamento.getDisponibilidade().getProdutoUnidade().getProduto().getImagemAnexo()
-                        : "/img/servico-padrao.jpg",
+                resolverImagem(agendamento),
 
                 // Unidade
                 agendamento.getDisponibilidade() != null &&
@@ -92,5 +88,17 @@ public record AgendamentoDTO(
         return situacao == null || situacao == SituacaoAgendamento.PENDENTE
                 ? SituacaoAgendamento.CONFIRMADO.name()
                 : situacao.name();
+    }
+
+    private static String resolverImagem(Agendamento agendamento) {
+        if (agendamento.getDisponibilidade() != null
+                && agendamento.getDisponibilidade().getProdutoUnidade() != null
+                && agendamento.getDisponibilidade().getProdutoUnidade().getProduto() != null) {
+            String url = agendamento.getDisponibilidade().getProdutoUnidade().getProduto().getImagemAnexo();
+            if (url != null && !url.isBlank()) {
+                return url;
+            }
+        }
+        return "/img/servico-padrao.jpg";
     }
 }

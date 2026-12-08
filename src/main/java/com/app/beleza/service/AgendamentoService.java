@@ -124,7 +124,6 @@ public class AgendamentoService {
 
         Agendamento ag = new Agendamento();
         ag.setModelo(modelo);
-        ag.setInstrutor(instrutor);
         ag.setDisponibilidade(disp);
         ag.setSituacao(SituacaoAgendamento.CONFIRMADO);
         ag.setObservacao("");

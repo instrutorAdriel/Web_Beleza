@@ -1,0 +1,40 @@
+package com.app.beleza.model;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table
+public class InstrutorTurma {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_instrutor_turma")
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "id_turma", nullable = false)
+    private Turma turma;
+
+    @ManyToOne
+    @JoinColumn(name = "id_instrutor", nullable = false)
+    private Instrutor instrutor;
+
+    public Long getId() {
+        return id;
+    }
+
+    public Turma getTurma() {
+        return turma;
+    }
+
+    public void setTurma(Turma turma) {
+        this.turma = turma;
+    }
+
+    public Instrutor getInstrutor() {
+        return instrutor;
+    }
+
+    public void setInstrutor(Instrutor instrutor) {
+        this.instrutor = instrutor;
+    }
+}

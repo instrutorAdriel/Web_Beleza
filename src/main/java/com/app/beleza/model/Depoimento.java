@@ -24,23 +24,17 @@ public class Depoimento {
     @JoinColumn(name="id_modelo", nullable = false)
     private Modelo modelo;
 
-    @ManyToOne
-    @JoinColumn(name="id_usuario", nullable = false)
-    private Usuario usuario;
-
     @OneToOne
     @JoinColumn(name="id_agendamento", nullable = false)
     private Agendamento agendamento;
 
-    public Depoimento() {
-    }
+    public Depoimento() {}
 
-    public Depoimento(String depoimento, String imagemAnexo1, String imagemAnexo2, Modelo modelo, Usuario usuario, Agendamento agendamento) {
+    public Depoimento(String depoimento, String imagemAnexo1, String imagemAnexo2, Modelo modelo, Agendamento agendamento) {
         this.depoimento = depoimento;
         this.imagemAnexo1 = imagemAnexo1;
         this.imagemAnexo2 = imagemAnexo2;
         this.modelo = modelo;
-        this.usuario = usuario;
         this.agendamento = agendamento;
     }
 
@@ -80,14 +74,6 @@ public class Depoimento {
 
     public void setModelo(Modelo modelo) {
         this.modelo = modelo;
-    }
-
-    public Usuario getUsuario() {
-        return usuario;
-    }
-
-    public void setUsuario(Usuario usuario) {
-        this.usuario = usuario;
     }
 
     public Agendamento getAgendamento() {

@@ -28,8 +28,6 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Intege
 
     Optional<List<Agendamento>> findAgendamentoByModelo(Modelo modelo);
 
-    Optional<List<Agendamento>> findAgendamentoByInstrutor(Instrutor instrutor);
-
     @Query("SELECT DISTINCT a FROM Agendamento a " +
             "LEFT JOIN FETCH a.disponibilidade d " +
             "LEFT JOIN FETCH d.produtoUnidade pu " +
@@ -90,7 +88,6 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Intege
             "LEFT JOIN FETCH d.produtoUnidade pu " +
             "LEFT JOIN FETCH pu.produto " +
             "LEFT JOIN FETCH pu.unidade " +
-            "LEFT JOIN FETCH a.instrutor i " +
             "LEFT JOIN FETCH a.modelo m " +
             "LEFT JOIN FETCH i.usuario iu " +
             "LEFT JOIN FETCH m.usuario mu " +

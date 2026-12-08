@@ -11,7 +11,16 @@ public class SituacaoAgendamentoConverter implements AttributeConverter<Situacao
 
     @Override
     public String convertToDatabaseColumn(SituacaoAgendamento situacao) {
-        return situacao == null ? null : situacao.name();
+        if (situacao == null) {
+            return null;
+        }
+
+        return switch (situacao) {
+            case CONFIRMADO, PENDENTE -> "Confirmado";
+            case REALIZADO -> "Realizado";
+            case CANCELADO -> "Cancelado";
+            case NAO_COMPARECEU -> "Não Compareceu";
+        };
     }
 
     @Override
