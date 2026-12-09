@@ -37,8 +37,7 @@ public interface DisponibilidadeRepository extends JpaRepository<Disponibilidade
     List<Disponibilidade> findByDataDisponibilidadeAndTotalVagasGreaterThan(LocalDate data, Integer vagas);
 
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT d FROM Disponibilidade d WHERE d.id = :id")
+    @Query(value = "SELECT * FROM disponibilidade WHERE id_disponibilidade = :id FOR UPDATE", nativeQuery = true)
     Optional<Disponibilidade> findByIdComLock(@Param("id") Integer id);
 
     @Query("SELECT d FROM Disponibilidade d " +
