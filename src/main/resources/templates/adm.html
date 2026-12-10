@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" th:href="@{/img/favicon-senac.svg}">
+  <title th:text="${tituloPagina}">Painel Administrativo - Senac</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <script th:src="@{/js/sidebar.js}" defer></script>
+  <script th:src="@{/js/adm.js}" defer></script>
+</head>
+<body class="body-perfil">
+
+<!-- HEADER MOBILE -->
+<div class="mobile-header">
+  <button type="button" class="btn-toggle-sidebar" id="btnToggleSidebar" aria-label="Abrir Menu" aria-controls="sidebarMenu" aria-expanded="false">
+    <i class="fa-solid fa-bars"></i>
+    <span>Menu ADM</span>
+  </button>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="painel-controle">
+  <div class="container-painel">
+    <!-- SIDEBAR ADMINISTRATIVA -->
+    <aside class="sidebar" id="sidebarMenu">
+      <div class="adm-logo-box">
+        <img th:src="@{/img/logo_branca_senac-fecomércio.png}" alt="Senac DF">
+      </div>
+
+      <div class="sidebar-header">
+        <h3 class="bar-item">Administração</h3>
+        <button type="button" class="btn-close-sidebar" id="btnCloseSidebar" aria-label="Fechar Menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <a th:href="@{/adm(aba='dashboard')}" class="bar-item button" th:classappend="${abaAtiva == 'dashboard'} ? 'active'">
+        <i class="fa-solid fa-chart-pie"></i> Visão Geral
+      </a>
+      <a th:href="@{/adm(aba='depoimentos')}" class="bar-item button" th:classappend="${abaAtiva == 'depoimentos'} ? 'active'">
+        <i class="fa-solid fa-comments"></i> Depoimentos
+      </a>
+      <a th:href="@{/}" class="bar-item button">
+        <i class="fa-solid fa-arrow-left"></i> Voltar ao Site
+      </a>
+    </aside>
+  </div>
+
+  <main class="conteudo-principal">
+    <div class="adm-topbar">
+      <h1>Painel Administrativo — Salão Senac-DF</h1>
+      <a th:href="@{/logout}" class="btn btn-adm-sm">
+        <i class="fa-solid fa-right-from-bracket"></i> Sair
+      </a>
+    </div>
+
+    <div class="group-info success mb-1" th:if="${mensagemSucesso}">
+      <span th:text="${mensagemSucesso}"></span>
+    </div>
+    <div class="group-info error mb-1" th:if="${mensagemError}">
+      <span th:text="${mensagemError}"></span>
+    </div>
+
+    <!-- ABA: DASHBOARD -->
+    <section id="adm-dashboard" class="secao-painel adm-secao-box" th:if="${abaAtiva == 'dashboard'}">
+      <div class="secao-header">
+        <h2>Resumo do Sistema</h2>
+        <p class="subtitulo-secao adm-subtitulo-secao">Acompanhe os indicadores gerais da plataforma.</p>
+      </div>
+
+      <div class="adm-stats-grid">
+        <div class="adm-stat-card">
+          <div class="adm-stat-info">
+            <span>Agendamentos</span>
+            <strong th:text="${totalAgendamentos}">0</strong>
+          </div>
+          <div class="adm-stat-icon"><i class="fa-solid fa-calendar-check"></i></div>
+        </div>
+
+        <div class="adm-stat-card">
+          <div class="adm-stat-info">
+            <span>Usuários</span>
+            <strong th:text="${totalUsuarios}">0</strong>
+          </div>
+          <div class="adm-stat-icon"><i class="fa-solid fa-users"></i></div>
+        </div>
+
+        <div class="adm-stat-card">
+          <div class="adm-stat-info">
+            <span>Serviços</span>
+            <strong th:text="${totalServicos}">0</strong>
+          </div>
+          <div class="adm-stat-icon"><i class="fa-solid fa-scissors"></i></div>
+        </div>
+
+        <div class="adm-stat-card">
+          <div class="adm-stat-info">
+            <span>Depoimentos</span>
+            <strong th:text="${totalDepoimentos}">0</strong>
+          </div>
+          <div class="adm-stat-icon"><i class="fa-solid fa-star"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA: DEPOIMENTOS -->
+    <section id="adm-depoimentos" class="secao-painel adm-secao-box" th:if="${abaAtiva == 'depoimentos'}">
+      <div class="secao-header">
+        <h2>Moderação de Depoimentos (Atendimentos Realizados)</h2>
+        <p class="subtitulo-secao adm-subtitulo-secao">Aprove os depoimentos e fotos que devem aparecer na página inicial do site.</p>
+      </div>
+
+      <div class="adm-tabela-wrapper">
+        <table class="tabela-horarios">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Modelo</th>
+            <th>Depoimento</th>
+            <th>Fotos</th>
+            <th>Status na Home</th>
+            <th>Ações</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:if="${paginaDepoimentos == null or paginaDepoimentos.isEmpty()}">
+            <td colspan="6" class="ssp-empty-table-td">Nenhum depoimento de atendimento realizado encontrado.</td>
+          </tr>
+          <tr th:each="dep : ${paginaDepoimentos}">
+            <td th:text="'#' + ${dep.id}">#1</td>
+            <td th:text="${dep.modelo?.usuario?.nomeUsuario != null ? dep.modelo.usuario.nomeUsuario : 'Anônimo'}">Modelo</td>
+            <td th:text="${dep.depoimento}">Texto do depoimento</td>
+            <td>
+              <div class="adm-depoimento-fotos">
+                <a th:if="${dep.imagemAnexo1 != null and !#strings.isEmpty(dep.imagemAnexo1)}"
+                   th:href="${dep.imagemAnexo1}" target="_blank" rel="noopener noreferrer" title="Abrir foto 1">
+                  <img th:src="${dep.imagemAnexo1}" alt="Anexo 1" class="adm-foto-thumb" loading="lazy">
+                </a>
+                <a th:if="${dep.imagemAnexo2 != null and !#strings.isEmpty(dep.imagemAnexo2)}"
+                   th:href="${dep.imagemAnexo2}" target="_blank" rel="noopener noreferrer" title="Abrir foto 2">
+                  <img th:src="${dep.imagemAnexo2}" alt="Anexo 2" class="adm-foto-thumb" loading="lazy">
+                </a>
+                <span th:if="${(dep.imagemAnexo1 == null or #strings.isEmpty(dep.imagemAnexo1)) and (dep.imagemAnexo2 == null or #strings.isEmpty(dep.imagemAnexo2))}"
+                      class="adm-sem-foto">Sem foto</span>
+              </div>
+            </td>
+            <td>
+                            <span class="card-agendamento-status"
+                                  th:classappend="${dep.statusModeracao == 'APROVADO'} ? 'status-confirmado' : 'status-pendente'"
+                                  th:text="${dep.statusModeracao == 'APROVADO'} ? 'Visível na Home' : 'Pendente'">Pendente</span>
+            </td>
+            <td>
+              <div class="adm-acoes-inline">
+                <form th:action="@{/adm/depoimento/{id}/aprovar(id=${dep.id})}" method="POST">
+                  <input type="hidden" name="pagina" th:value="${paginaDepoimentos.number}">
+                  <button type="submit" class="btn btn-adm-sm"
+                          th:classappend="${dep.statusModeracao == 'APROVADO'} ? 'btn-adm-secondary' : 'btn-adm-success'">
+                    <i class="fa-solid" th:classappend="${dep.statusModeracao == 'APROVADO'} ? 'fa-eye-slash' : 'fa-check'"></i>
+                    <span th:text="${dep.statusModeracao == 'APROVADO'} ? 'Ocultar' : 'Aprovar'">Aprovar</span>
+                  </button>
+                </form>
+
+                <form th:action="@{/adm/depoimento/{id}/excluir(id=${dep.id})}" method="POST" class="form-confirmar-exclusao">
+                  <input type="hidden" name="pagina" th:value="${paginaDepoimentos.number}">
+                  <button type="submit" class="btn btn-adm-sm btn-adm-danger">
+                    <i class="fa-solid fa-trash"></i> Excluir
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacao-painel" th:if="${paginaDepoimentos != null and paginaDepoimentos.totalPages > 1}">
+        <a th:if="${!paginaDepoimentos.first}"
+           th:href="@{/adm(aba='depoimentos', pagina=${paginaDepoimentos.number - 1})}"
+           class="btn-paginacao-aba">&laquo; Anterior</a>
+        <span>Página <strong th:text="${paginaDepoimentos.number + 1}">1</strong> de <span th:text="${paginaDepoimentos.totalPages}">1</span></span>
+        <a th:if="${!paginaDepoimentos.last}"
+           th:href="@{/adm(aba='depoimentos', pagina=${paginaDepoimentos.number + 1})}"
+           class="btn-paginacao-aba">Próxima &raquo;</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>
