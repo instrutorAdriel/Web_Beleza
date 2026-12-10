@@ -1,3 +1,4 @@
+
 function togglePasswordVisibility(inputId, iconId) {
     const input = document.getElementById(inputId);
     const icone = document.getElementById(iconId);
@@ -95,37 +96,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const validarDataDinamica = () => {
             atualizarAlertaIdade();
+
             if (!dataNascimentoInput.value) {
                 limparErroCampo(dataNascimentoInput, "data_nascimento-erro");
                 return false;
             }
 
             const nascimento = parseDataISO(dataNascimentoInput.value);
+
             if (!nascimento) {
-                mostrarErroCampo(dataNascimentoInput,
-                    "data_nascimento-erro",
-                    "Informa uma data de nascimento válida.");
+                mostrarErroCampo(dataNascimentoInput, "data_nascimento-erro", "Informa uma data de nascimento válida.");
                 return false;
             }
 
             const idade = calcularIdade(nascimento);
+
             if (nascimento.getFullYear() < 1900 || idade < 0) {
                 mostrarErroCampo(dataNascimentoInput, "data_nascimento-erro", "Data de nascimento inválida.");
                 return false;
             }
 
             if (idade < 12) {
-                mostrarErroCampo(dataNascimentoInput, "data_nascimento-erro", "A idade m\u00ednima para participar do Sal\u00e3o de Beleza do Senac \u00e9 12 anos.");
+                mostrarErroCampo(dataNascimentoInput, "data_nascimento-erro", "A idade mínima para participar do Salão de Beleza do Senac é 12 anos.");
                 return false;
             }
 
             limparErroCampo(dataNascimentoInput, "data_nascimento-erro");
             return true;
-        }
-
-        const aoMudarData = () => {
-            atualizarAlertaIdade();
-            limparErroCampo(dataNascimentoInput, "data_nascimento-erro");
         };
 
         dataNascimentoInput.addEventListener("change", validarDataDinamica);
@@ -143,16 +140,15 @@ document.addEventListener("DOMContentLoaded", function () {
         emailInput.addEventListener("input", () => {
             clearTimeout(emailDebounceTimer);
 
-            // Corte automático: máximo de 64 caracteres antes do @
             const valorDigitado = emailInput.value;
             const posicaoArroba = valorDigitado.indexOf("@");
             const parteLocal = posicaoArroba === -1 ? valorDigitado : valorDigitado.slice(0, posicaoArroba);
+
             if (parteLocal.length > 64) {
                 emailInput.value = parteLocal.slice(0, 64) +
                     (posicaoArroba === -1 ? "" : valorDigitado.slice(posicaoArroba));
             }
 
-            // Bloqueia caracteres proibidos ao digitar e mostra o aviso
             const valorOriginal = emailInput.value;
             const limpeza = limparEmailDigitado(valorOriginal);
 
@@ -165,7 +161,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     const novaPos = Math.max(0, pos - diff);
                     emailInput.setSelectionRange(novaPos, novaPos);
                 } catch (err) {
-                    // inputs type="email" não permitem controlar o cursor; ignora
+                    // Inputs type="email" não permitem controlar o cursor.
                 }
 
                 mostrarErroCampo(
@@ -190,35 +186,81 @@ document.addEventListener("DOMContentLoaded", function () {
 
         emailInput.addEventListener("blur", () => {
             clearTimeout(emailDebounceTimer);
+
             if (emailInput.value.trim().length > 0) {
                 validarEmailDinamico(true);
             }
         });
     }
-    if (senhaInput) {
-        senhaInput.addEventListener("input", () => limparErroCampo(senhaInput, "password-erro"));
+
+    // BLOQUEIO DE ESPAÇOS NAS SENHAS
+    function bloquearEspacos(campo, erroId, mensagem) {
+        if (!campo) return;
+
+        campo.addEventListener("beforeinput", function (event) {
+            if (typeof event.data === "string" && /\s/.test(event.data)) {
+                event.preventDefault();
+                mostrarErroCampo(campo, erroId, mensagem);
+            }
+        });
+
+        campo.addEventListener("input", function () {
+            const valorOriginal = campo.value;
+            const valorSemEspacos = valorOriginal.replace(/\s/g, "");
+
+            if (valorOriginal !== valorSemEspacos) {
+                const cursorOriginal = campo.selectionStart;
+
+                const cursorNovo = typeof cursorOriginal === "number"
+                    ? valorOriginal.substring(0, cursorOriginal).replace(/\s/g, "").length
+                    : valorSemEspacos.length;
+
+                campo.value = valorSemEspacos;
+
+                try {
+                    campo.setSelectionRange(cursorNovo, cursorNovo);
+                } catch (erro) {
+                    // Alguns tipos de input não permitem controlar o cursor.
+                }
+
+                mostrarErroCampo(campo, erroId, mensagem);
+            } else {
+                limparErroCampo(campo, erroId);
+            }
+        });
     }
-    if (confirmaSenhaInput) {
-        confirmaSenhaInput.addEventListener("input", () => limparErroCampo(confirmaSenhaInput, "confirm-password-erro"));
-    }
+
+    bloquearEspacos(
+        senhaInput,
+        "password-erro",
+        "A senha não pode conter espaços em branco."
+    );
+
+    bloquearEspacos(
+        confirmaSenhaInput,
+        "confirm-password-erro",
+        "A confirmação da senha não pode conter espaços em branco."
+    );
 
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
 
         let primeiroCampoInvalido = null;
+
         const registrarErro = (elementoVisual, erroId, mensagem, elementoFoco = elementoVisual) => {
             mostrarErroCampo(elementoVisual, erroId, mensagem);
             if (!primeiroCampoInvalido) primeiroCampoInvalido = elementoFoco;
         };
 
         limparErroCampo(nomeCompletoInput, "nomeCompleto-erro");
-        limparErroCampo(dataNascimentoInput, "data_nascimento-erro")
+        limparErroCampo(dataNascimentoInput, "data_nascimento-erro");
         limparErroCampo(telefoneInput, "telefone-erro");
         limparErroCampo(emailInput, "email-erro");
         limparErroCampo(senhaInput, "password-erro");
         limparErroCampo(confirmaSenhaInput, "confirm-password-erro");
 
         const nome = nomeCompletoInput.value.trim();
+
         if (nome.length < 3 || !nome.includes(" ")) {
             registrarErro(nomeCompletoInput, "nomeCompleto-erro", "Digite seu nome e sobrenome.");
         } else if (nome.length > 255) {
@@ -226,24 +268,30 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const nascimento = parseDataISO(dataNascimentoInput.value);
+
         if (!nascimento) {
             registrarErro(dataNascimentoInput, "data_nascimento-erro", "Informe uma data de nascimento válida.");
         } else {
             const idade = calcularIdade(nascimento);
+
             if (nascimento.getFullYear() < 1900 || idade < 0) {
                 registrarErro(dataNascimentoInput, "data_nascimento-erro", "Data de nascimento inválida.");
             } else if (idade < 12) {
-                registrarErro(dataNascimentoInput, "data_nascimento-erro", "A idade m\u00ednima para participar do Sal\u00e3o de Beleza do Senac \u00e9 12 anos.");
+                registrarErro(dataNascimentoInput, "data_nascimento-erro", "A idade mínima para participar do Salão de Beleza do Senac é 12 anos.");
             }
         }
 
         const digitosTelefone = telefoneInput.value.replace(/\D/g, "");
+
         if (digitosTelefone.length < 10 || digitosTelefone.length > 11) {
             registrarErro(telefoneInput, "telefone-erro", "Informe um telefone válido com DDD.");
         }
 
         const senha = senhaInput.value;
-        if (!senhaEhForte(senha)) {
+
+        if (/\s/.test(senha)) {
+            registrarErro(senhaInput, "password-erro", "A senha não pode conter espaços em branco.");
+        } else if (!senhaEhForte(senha)) {
             registrarErro(
                 senhaInput,
                 "password-erro",
@@ -251,11 +299,14 @@ document.addEventListener("DOMContentLoaded", function () {
             );
         }
 
-        if (!confirmaSenhaInput.value || senha !== confirmaSenhaInput.value) {
+        if (/\s/.test(confirmaSenhaInput.value)) {
+            registrarErro(confirmaSenhaInput, "confirm-password-erro", "A confirmação da senha não pode conter espaços em branco.");
+        } else if (!confirmaSenhaInput.value || senha !== confirmaSenhaInput.value) {
             registrarErro(confirmaSenhaInput, "confirm-password-erro", "As senhas não coincidem.");
         }
 
         const emailValido = await validarEmailDinamico(true, true);
+
         if (!emailValido && !primeiroCampoInvalido) {
             primeiroCampoInvalido = emailInput;
         }
@@ -273,7 +324,9 @@ document.addEventListener("DOMContentLoaded", function () {
         if (elementoVisual) {
             elementoVisual.classList.add("input-error");
         }
+
         const smallErro = document.getElementById(erroId);
+
         if (smallErro) {
             const span = smallErro.querySelector("span");
             if (span) span.textContent = mensagem;
@@ -285,18 +338,17 @@ document.addEventListener("DOMContentLoaded", function () {
         if (elementoVisual) {
             elementoVisual.classList.remove("input-error");
         }
+
         const smallErro = document.getElementById(erroId);
+
         if (smallErro) {
             smallErro.style.display = "none";
         }
     }
 
-    // Remove do e-mail o que não é permitido e informa se havia caractere proibido
     function limparEmailDigitado(valorOriginal) {
-        // Espaços não são permitidos em lugar nenhum
         const valor = valorOriginal.replace(/\s/g, "");
 
-        // Separa no PRIMEIRO @; qualquer @ extra é removido (só pode existir um)
         const posArroba = valor.indexOf("@");
         let usuario = posArroba === -1 ? valor : valor.substring(0, posArroba);
         let dominio = posArroba === -1 ? "" : valor.substring(posArroba + 1);
@@ -307,14 +359,13 @@ document.addEventListener("DOMContentLoaded", function () {
             /[^A-Za-z0-9._\-]/.test(usuario) ||
             /[^A-Za-z0-9.\-]/.test(dominio.replace(/@/g, ""));
 
-        // Nome de usuário: só letras (sem acento), números, ponto, hífen e underline
         usuario = usuario.replace(/[^A-Za-z0-9._\-]/g, "");
         usuario = usuario.replace(/\.{2,}/g, ".").replace(/^\./, "");
+
         if (posArroba !== -1) {
             usuario = usuario.replace(/\.$/, "");
         }
 
-        // Domínio: só letras, números, ponto e hífen
         dominio = dominio.replace(/[^A-Za-z0-9.\-]/g, "");
         dominio = dominio.replace(/\.{2,}/g, ".").replace(/^\./, "");
 
@@ -326,6 +377,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function senhaEhForte(senha) {
         if (!senha) return false;
+
         return (
             senha.length >= 8 &&
             /[A-Z]/.test(senha) &&
@@ -337,11 +389,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function parseDataISO(valor) {
         if (!valor || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return null;
+
         const [ano, mes, dia] = valor.split("-").map(Number);
         const data = new Date(ano, mes - 1, dia);
+
         if (data.getFullYear() !== ano || data.getMonth() !== mes - 1 || data.getDate() !== dia) {
             return null;
         }
+
         return data;
     }
 
@@ -349,14 +404,17 @@ document.addEventListener("DOMContentLoaded", function () {
         const hoje = new Date();
         let idade = hoje.getFullYear() - nascimento.getFullYear();
         const diffMes = hoje.getMonth() - nascimento.getMonth();
+
         if (diffMes < 0 || (diffMes === 0 && hoje.getDate() < nascimento.getDate())) {
             idade--;
         }
+
         return idade;
     }
 
     function atualizarAlertaIdade() {
         const partes = dataNascimentoInput.value.split("/");
+
         if (partes.length !== 3 || partes[2].length !== 4) {
             alertaIdade.style.display = "none";
             return;
@@ -375,14 +433,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
         let idade = hoje.getFullYear() - ano;
         const diffMes = hoje.getMonth() - mes;
+
         if (diffMes < 0 || (diffMes === 0 && hoje.getDate() < dia)) {
             idade--;
         }
 
         alertaIdade.className = "ssp-alert";
+
         if (idade < 12) {
             alertaIdade.classList.add("ssp-alert-erro");
-            alertaIdade.textContent = "A idade m\u00ednima para participar do Sal\u00e3o de Beleza do Senac \u00e9 12 anos.";
+            alertaIdade.textContent = "A idade mínima para participar do Salão de Beleza do Senac é 12 anos.";
             alertaIdade.style.display = "block";
         } else if (idade < 18) {
             alertaIdade.classList.add("ssp-alert-info");
@@ -395,7 +455,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     async function validarEmailDinamico(verificarDominioServidor = true, bloquearBotao = false) {
         const email = emailInput.value.trim().toLowerCase();
-        const regexRfc5322 = /^[a-zA-Z0-9_!#$%&'*+/=?`{|}~^-]+(?:\.[a-zA-Z0-9_!#$\%&'*+/=?`{\vert{}}~^-]+)*@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,6}$/;
+
+        const regexRfc5322 = /^[a-zA-Z0-9_!#$%&'*+/=?`{|}~^-]+(?:\.[a-zA-Z0-9_!#$%&'*+/=?`{|}~^-]+)*@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,6}$/;
+
         const partesEmail = email.split("@");
         const tamanhoValido = email.length <= 254 && partesEmail.length === 2 && partesEmail[0].length <= 64;
         const formatoValido = tamanhoValido && regexRfc5322.test(email);
@@ -432,12 +494,13 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
             const resposta = await fetch("/validar-email-cadastro?email=" + encodeURIComponent(email));
             const dominioAtivo = resposta.ok && (await resposta.json());
+
             if (!dominioAtivo) {
                 mostrarErroCampo(emailInput, "email-erro", "Este domínio de e-mail não está ativo ou não existe.");
                 return false;
             }
         } catch (e) {
-            // Se falhar a requisição, o back-end valida no POST
+            // Se falhar a requisição, o back-end valida no POST.
         } finally {
             if (bloquearBotao && btnSubmit) {
                 btnSubmit.disabled = false;
@@ -449,74 +512,4 @@ document.addEventListener("DOMContentLoaded", function () {
         return true;
     }
 
-    /*
-    function atualizarChecklistEmail() {
-        const email = emailInput.value.trim().toLowerCase();
-        const partes = email.split("@");
-        const formatoValido = partes.length === 2 && /^[^\s@]+$/.test(partes[0]) && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(partes[1]);
-        const provedorPessoal = formatoValido && dominiosPessoais.has(partes[1]);
-        atualizarItemChecklist(emailReqFormato, formatoValido);
-        atualizarItemChecklist(emailReqPessoal, provedorPessoal);
-        emailDominioVerificado = false;
-        atualizarItemChecklist(emailReqDominio, false);
-
-        clearTimeout(emailVerificacaoTimer);
-        if (!provedorPessoal) return;
-
-        emailReqDominio.querySelector(".req-icon").className = "fa-solid fa-spinner fa-spin req-icon";
-        emailReqDominio.lastChild.textContent = " Verificando domínio...";
-        emailVerificacaoTimer = setTimeout(async function () {
-            try {
-                const resposta = await fetch("/validar-email-cadastro?email=" + encodeURIComponent(email));
-                emailDominioVerificado = resposta.ok && await resposta.json();
-            } catch (erro) {
-                emailDominioVerificado = false;
-            }
-            atualizarItemChecklist(emailReqDominio, emailDominioVerificado);
-            emailReqDominio.lastChild.textContent = emailDominioVerificado
-                ? " Domínio com serviço de e-mail ativo"
-                : " Domínio sem serviço de e-mail ativo";
-        }, 500);
-    }
-
-    function atualizarItemChecklist(elemento, valido) {
-        if (!elemento) return;
-        const icone = elemento.querySelector(".req-icon");
-        elemento.classList.toggle("valid", valido);
-        if (icone) {
-            icone.classList.toggle("fa-circle-check", valido);
-            icone.classList.toggle("fa-circle-xmark", !valido);
-            icone.classList.remove("fa-spinner", "fa-spin");
-        }
-    }
-
-    // Atualiza visualmente o checklist (máscara) de requisitos da senha
-    function atualizarChecklistSenha(senha) {
-        const regras = [
-            { elemento: reqTamanho, valida: (s) => s.length >= 8 },
-            { elemento: reqMaiuscula, valida: (s) => /[A-Z]/.test(s) },
-            { elemento: reqMinuscula, valida: (s) => /[a-z]/.test(s) },
-            { elemento: reqNumero, valida: (s) => /[0-9]/.test(s) },
-            { elemento: reqEspecial, valida: (s) => /[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\/;'`~]/.test(s) }
-        ];
-
-        regras.forEach(({ elemento, valida }) => {
-            if (!elemento) return;
-            const icone = elemento.querySelector(".req-icon");
-            if (valida(senha)) {
-                elemento.classList.add("valid");
-                if (icone) {
-                    icone.classList.remove("fa-circle-xmark");
-                    icone.classList.add("fa-circle-check");
-                }
-            } else {
-                elemento.classList.remove("valid");
-                if (icone) {
-                    icone.classList.remove("fa-circle-check");
-                    icone.classList.add("fa-circle-xmark");
-                }
-            }
-        });
-    }
-*/
 });
