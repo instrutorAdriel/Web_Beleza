@@ -1,6 +1,7 @@
 package com.app.beleza.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "depoimento")
@@ -8,24 +9,33 @@ public class Depoimento {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name="id_depoimento")
+    @Column(name = "id_depoimento")
     private Integer id;
 
-    @Column(name="depoimento", nullable = false, length = 255)
+    @Column(name = "depoimento", nullable = false, length = 255)
     private String depoimento;
 
-    @Column(name="imagem_anexo_1", nullable = false, length = 255)
+    @Column(name = "imagem_anexo_1", nullable = false, length = 255)
     private String imagemAnexo1;
 
-    @Column(name="imagem_anexo_2", nullable = false, length = 255)
+    @Column(name = "imagem_anexo_2", nullable = false, length = 255)
     private String imagemAnexo2;
 
-    @ManyToOne
-    @JoinColumn(name="id_modelo", nullable = false)
+    @Column(name = "avaliacao")
+    private Integer avaliacao;
+
+    @Column(name = "status_moderacao", length = 20)
+    private String statusModeracao = "PENDENTE";
+
+    @Column(name = "data_envio")
+    private LocalDateTime dataEnvio;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_modelo", nullable = false)
     private Modelo modelo;
 
-    @OneToOne
-    @JoinColumn(name="id_agendamento", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_agendamento", nullable = false)
     private Agendamento agendamento;
 
     public Depoimento() {}
@@ -36,6 +46,8 @@ public class Depoimento {
         this.imagemAnexo2 = imagemAnexo2;
         this.modelo = modelo;
         this.agendamento = agendamento;
+        this.statusModeracao = "PENDENTE";
+        this.dataEnvio = LocalDateTime.now();
     }
 
     // Getters e Setters
@@ -66,6 +78,30 @@ public class Depoimento {
 
     public void setImagemAnexo2(String imagemAnexo2) {
         this.imagemAnexo2 = imagemAnexo2;
+    }
+
+    public Integer getAvaliacao() {
+        return avaliacao;
+    }
+
+    public void setAvaliacao(Integer avaliacao) {
+        this.avaliacao = avaliacao;
+    }
+
+    public String getStatusModeracao() {
+        return statusModeracao;
+    }
+
+    public void setStatusModeracao(String statusModeracao) {
+        this.statusModeracao = statusModeracao;
+    }
+
+    public LocalDateTime getDataEnvio() {
+        return dataEnvio;
+    }
+
+    public void setDataEnvio(LocalDateTime dataEnvio) {
+        this.dataEnvio = dataEnvio;
     }
 
     public Modelo getModelo() {

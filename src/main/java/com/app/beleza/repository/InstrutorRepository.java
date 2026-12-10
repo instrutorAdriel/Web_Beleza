@@ -1,10 +1,15 @@
 package com.app.beleza.repository;
 
 import com.app.beleza.model.Instrutor;
+import com.app.beleza.model.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+@Repository
 public interface InstrutorRepository extends JpaRepository<Instrutor, Integer> {
-    Optional<Instrutor> findFirstByOrderByIdInstrutorAsc();
+
+    Optional<Instrutor> findByUsuario(Usuario usuario);
+
 }
