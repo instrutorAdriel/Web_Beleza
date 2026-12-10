@@ -1,3 +1,4 @@
+
 package com.app.beleza.service;
 
 import com.app.beleza.model.Modelo;
@@ -52,12 +53,16 @@ public class UsuarioService {
 
         int idade = Period.between(form.getDataNascimento(), LocalDate.now()).getYears();
         if (idade < 12) {
-            return "A idade m\u00ednima para participar do Sal\u00e3o de Beleza do Senac \u00e9 12 anos.";
+            return "A idade mínima para participar do Salão de Beleza do Senac é 12 anos.";
         }
 
         String digitosTelefone = form.getTelefone().replaceAll("\\D", "");
         if (form.getTelefone() == null || digitosTelefone.length() < 10 || digitosTelefone.length() > 11) {
             return "Informa um telefone válido com DDD.";
+        }
+
+        if (form.getEmail() == null || contemEspacoEmBranco(form.getEmail())) {
+            return "O e-mail não pode conter espaços em branco.";
         }
 
         if (form.getEmail() != null) {
@@ -78,12 +83,20 @@ public class UsuarioService {
             return "Esse e-mail já esta cadastrado.";
         }
 
-        if (form.getSenha() == null || form.getSenha().length() < 8 || form.getSenha().length() > 25) {
+        if (form.getSenha() == null || contemEspacoEmBranco(form.getSenha())) {
+            return "A senha não pode conter espaços em branco.";
+        }
+
+        if (form.getConfirmacaoSenha() == null || contemEspacoEmBranco(form.getConfirmacaoSenha())) {
+            return "A confirmação da senha não pode conter espaços em branco.";
+        }
+
+        if (form.getSenha().length() < 8 || form.getSenha().length() > 25) {
             return "A senha deve ter entre 8 e 25 caracteres.";
         }
 
         if (Validador.contemEmoji(form.getSenha()) || !isSenhaForte(form.getSenha())) {
-            return "A senha deve contre letra maiúsucla, minúscula, número e caractere especial.";
+            return "A senha deve conter letra maiúscula, minúscula, número e caractere especial.";
         }
 
         if (!form.getSenha().equals(form.getConfirmacaoSenha())) {
@@ -110,7 +123,9 @@ public class UsuarioService {
     }
 
     public Usuario autenticar(String email, String senha) {
-        if (email == null || senha == null) {
+        if (email == null || senha == null
+                || contemEspacoEmBranco(email)
+                || contemEspacoEmBranco(senha)) {
             return null;
         }
 
@@ -137,7 +152,15 @@ public class UsuarioService {
     }
 
     public String alterarSenha(UsuarioDTO form) {
-        if (form.getSenha() == null || form.getSenha().length() < 8 || form.getSenha().length() > 25) {
+        if (form.getSenha() == null || contemEspacoEmBranco(form.getSenha())) {
+            return "A senha não pode conter espaços em branco.";
+        }
+
+        if (form.getConfirmacaoSenha() == null || contemEspacoEmBranco(form.getConfirmacaoSenha())) {
+            return "A confirmação da senha não pode conter espaços em branco.";
+        }
+
+        if (form.getSenha().length() < 8 || form.getSenha().length() > 25) {
             return "A senha deve ter entre 8 e 25 caracteres.";
         }
 
@@ -162,8 +185,19 @@ public class UsuarioService {
     }
 
     public String atualizarSenha(UsuarioDTO form) {
-        if (form.getNovaSenha() == null
-                || form.getNovaSenha().length() < 8
+        if (form.getSenha() == null || contemEspacoEmBranco(form.getSenha())) {
+            return "A senha atual não pode conter espaços em branco.";
+        }
+
+        if (form.getNovaSenha() == null || contemEspacoEmBranco(form.getNovaSenha())) {
+            return "A nova senha não pode conter espaços em branco.";
+        }
+
+        if (form.getConfirmacaoSenha() == null || contemEspacoEmBranco(form.getConfirmacaoSenha())) {
+            return "A confirmação da senha não pode conter espaços em branco.";
+        }
+
+        if (form.getNovaSenha().length() < 8
                 || form.getNovaSenha().length() > 25) {
             return "A senha deve ter entre 8 e 25 caracteres.";
         }
@@ -203,7 +237,6 @@ public class UsuarioService {
             return "O nome completo deve ter no máximo " + TAMANHO_MAXIMO_NOME + " caracteres.";
         }
 
-        // Exige nome e sobrenome
         if (!nomeLimpo.matches("^[A-Za-zÀ-ÿ]{2,}(\\s+[A-Za-zÀ-ÿ]{2,})+$")) {
             return "Informe nome e sobrenome válidos (mínimo de 2 letras em cada, sem números ou símbolos).";
         }
@@ -217,7 +250,6 @@ public class UsuarioService {
             return "A idade mínima para participar do Salão de Beleza do Senac é 12 anos.";
         }
 
-        // Valida exatamente 15 caracteres (XX) XXXXX-XXXX
         if (form.getTelefone() == null || !form.getTelefone().trim().matches("^\\(\\d{2}\\)\\s\\d{5}-\\d{4}$")) {
             return "Informe um telefone válido com 15 caracteres no formato (XX) XXXXX-XXXX.";
         }
@@ -248,7 +280,6 @@ public class UsuarioService {
         return null;
     }
 
-    // MÉTODO QUE FALTAVA PARA REMOVER O ERRO EM VERMELHO
     public UsuarioDTO converterModelParaDTO(Modelo usuario) {
         UsuarioDTO usuarioDTO = new UsuarioDTO();
         usuarioDTO.setNomeCompleto(usuario.getUsuario().getNomeUsuario());
@@ -257,6 +288,10 @@ public class UsuarioService {
         usuarioDTO.setTelefone(usuario.getTelefone());
 
         return usuarioDTO;
+    }
+
+    private boolean contemEspacoEmBranco(String valor) {
+        return valor != null && valor.matches("(?s).*\\s+.*");
     }
 
     private boolean isSenhaForte(String senha) {

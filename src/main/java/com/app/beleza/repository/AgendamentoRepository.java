@@ -115,13 +115,13 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Intege
             "JOIN FETCH pu.unidade u " +
             "JOIN FETCH a.modelo m " +
             "JOIN FETCH m.usuario mu " +
-            "WHERE mu.id = :idModelo " +
-            "AND (:filtro IS NULL OR a.situacao = :filtro)",
+            "WHERE m.idModelo = :idModelo " +
+            "AND ((:filtro IS NULL AND a.situacao IN (com.app.beleza.model.enums.SituacaoAgendamento.PENDENTE, com.app.beleza.model.enums.SituacaoAgendamento.REALIZADO)) OR a.situacao = :filtro)",
             countQuery = "SELECT COUNT(a) FROM Agendamento a " +
                     "JOIN a.modelo m " +
                     "JOIN m.usuario mu " +
-                    "WHERE mu.id = :idModelo " +
-                    "AND (:filtro IS NULL OR a.situacao = :filtro)")
+                    "WHERE m.idModelo = :idModelo " +
+                    "AND ((:filtro IS NULL AND a.situacao IN (com.app.beleza.model.enums.SituacaoAgendamento.PENDENTE, com.app.beleza.model.enums.SituacaoAgendamento.REALIZADO)) OR a.situacao = :filtro)")
     Page<Agendamento> buscarPaginadoComFiltro(
             @Param("idModelo") Integer idModelo,
             @Param("filtro") SituacaoAgendamento filtro,
